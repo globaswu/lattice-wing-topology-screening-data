@@ -1,0 +1,28 @@
+{
+  "geometry": {
+    "full_wing_area_m2": 2.3224598712,
+    "full_wing_aspect_ratio": 9.00045,
+    "full_wing_span_m": 4.572,
+    "root_chord_m": 0.725678,
+    "semispan_m": 2.286,
+    "skin_thickness_m": 0.0025,
+    "taper_ratio": 0.4,
+    "tip_chord_m": 0.2902712
+  },
+  "global_density_postprocessing": {
+    "constituent_density_kg_m3": 2700.0,
+    "half_wing_envelope_volume_m3": 0.0427916312824246,
+    "standard_half_wing_skin_mass_kg": 16.17577607795
+  },
+  "numerical_screens": {
+    "component_stress_limit_mpa": 220.0,
+    "flutter_pass_rule": "maximum finite damping is nonpositive"
+  },
+  "flutter_grid": {
+    "reduced_frequency_count": 18,
+    "tracked_roots": 20,
+    "velocity_count": 37,
+    "velocity_max_m_s": 150.0,
+    "velocity_min_m_s": 30.0
+  }
+}

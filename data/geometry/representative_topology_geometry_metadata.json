@@ -1,0 +1,99 @@
+{
+  "arrays": {
+    "bcc_062_envelope": {
+      "dtype": "float32",
+      "shape": [
+        1000,
+        2
+      ],
+      "units": "m"
+    },
+    "bcc_062_segments": {
+      "dtype": "float32",
+      "shape": [
+        385400,
+        2,
+        3
+      ],
+      "units": "m"
+    },
+    "fcc_070_envelope": {
+      "dtype": "float32",
+      "shape": [
+        1000,
+        2
+      ],
+      "units": "m"
+    },
+    "fcc_070_segments": {
+      "dtype": "float32",
+      "shape": [
+        249258,
+        2,
+        3
+      ],
+      "units": "m"
+    },
+    "sc_053_envelope": {
+      "dtype": "float32",
+      "shape": [
+        1000,
+        2
+      ],
+      "units": "m"
+    },
+    "sc_053_segments": {
+      "dtype": "float32",
+      "shape": [
+        13594,
+        2,
+        3
+      ],
+      "units": "m"
+    }
+  },
+  "cases": [
+    {
+      "case_id": 70,
+      "common_flutter_pass": true,
+      "envelope_array": "fcc_070_envelope",
+      "pre_coupling_connected_components": 106,
+      "segments_array": "fcc_070_segments",
+      "tapered_beam_midpoint_warning": true,
+      "topology": "FCC"
+    },
+    {
+      "case_id": 62,
+      "common_flutter_pass": true,
+      "envelope_array": "bcc_062_envelope",
+      "pre_coupling_connected_components": 328,
+      "segments_array": "bcc_062_segments",
+      "tapered_beam_midpoint_warning": true,
+      "topology": "BCC"
+    },
+    {
+      "case_id": 53,
+      "common_flutter_pass": true,
+      "envelope_array": "sc_053_envelope",
+      "pre_coupling_connected_components": 6,
+      "segments_array": "sc_053_segments",
+      "tapered_beam_midpoint_warning": true,
+      "topology": "SC"
+    }
+  ],
+  "detail_window_m": {
+    "chord_max_m": 0.38,
+    "chord_min_m": 0.14,
+    "span_max_m": 0.315,
+    "span_min_m": 0.165
+  },
+  "limitations": [
+    "The arrays are undeformed finite-element centerlines, not solid or manufactured geometry.",
+    "The reported connected-component counts precede downstream multipoint-constraint coupling.",
+    "Midpoint sampling was used for tapered-beam diameters in the source export.",
+    "The centerlines do not demonstrate physical continuity or manufacturability."
+  ],
+  "representation": "all three-dimensional post-connector CBEAM centerlines; no member-count subsampling",
+  "schema_version": 1,
+  "selection_rule": "minimum two-wing mass endpoint within each topology's stored-feasible 20-case continuation Pareto subset"
+}

@@ -1,0 +1,18 @@
+cff-version: 1.2.0
+message: "If you use these processed data or scripts, please cite the associated manuscript."
+title: "Processed data for mass, compliance, stress, and flutter screening of cubic lattice wings"
+type: dataset
+authors:
+  - family-names: Wu
+    given-names: Sen
+  - family-names: Yokozeki
+    given-names: Tomohiro
+repository-code: "https://github.com/globaswu/lattice-wing-topology-screening-data"
+preferred-citation:
+  type: article
+  title: "Mass, Compliance, Stress, and Flutter Screening of Cubic Lattice Wings"
+  authors:
+    - family-names: Wu
+      given-names: Sen
+    - family-names: Yokozeki
+      given-names: Tomohiro
