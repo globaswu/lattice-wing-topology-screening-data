@@ -11,6 +11,9 @@ from collections import Counter, defaultdict
 from pathlib import Path
 from statistics import fmean
 
+import numpy as np
+from matplotlib.collections import LineCollection
+
 
 ROOT = Path(__file__).resolve().parents[1]
 OPTIMIZATION_CSV = ROOT / "data" / "optimization" / "evaluations_cases001_071.csv"
@@ -20,6 +23,7 @@ CASE67_CSV = ROOT / "data" / "flutter" / "case067_rootwise_comparison.csv"
 STRESS_TAIL_CSV = ROOT / "data" / "stress" / "bcc_root_stress_tails.csv"
 STRESS_HOTSPOT_CSV = ROOT / "data" / "stress" / "bcc_root_hotspots.csv"
 STRESS_REVIEW_CSV = ROOT / "data" / "stress" / "bcc_root_review_cases.csv"
+GEOMETRY_CSV = ROOT / "data" / "geometry" / "representative_topology_geometry_segments.csv"
 
 
 def read_csv(path: Path) -> list[dict[str, str]]:
@@ -247,6 +251,77 @@ def make_mass_plot(rows: list[dict[str, str]], output: Path) -> None:
     plt.close(fig)
 
 
+def make_publication_pareto_plot(rows: list[dict[str, str]], output_directory: Path) -> None:
+    """Reproduce the manuscript's topology-specific and pooled four-panel figure."""
+    try:
+        import matplotlib.pyplot as plt
+    except ImportError as exc:  # pragma: no cover - optional dependency
+        raise SystemExit("Matplotlib is required for --plot") from exc
+
+    colors = {"FCC": "#0072B2", "BCC": "#D55E00", "SC": "#009E73"}
+    panels = [
+        (name, [row for row in rows if row["topology"] == name and int(row["case_id"]) <= 51])
+        for name in ("FCC", "BCC", "SC")
+    ]
+    panels.append(("Pooled", [row for row in rows if int(row["case_id"]) <= 51]))
+    fig, axes = plt.subplots(2, 2, figsize=(10.0, 7.3), constrained_layout=True)
+    for ax, (name, subset) in zip(axes.flat, panels):
+        feasible = [row for row in subset if int(row["stored_feasible"]) == 1]
+        violating = [row for row in subset if int(row["stored_feasible"]) == 0]
+        front = nondominated(feasible)
+        front_keys = {(row["topology"], row["case_id"]) for row in front}
+        dominated = [row for row in feasible if (row["topology"], row["case_id"]) not in front_keys]
+        ax.scatter([as_float(row, "mass_kg") for row in violating], [as_float(row, "compliance_Nm") for row in violating], marker="x", color="#8C9399", s=24, label="Infeasible")
+        ax.scatter([as_float(row, "mass_kg") for row in dominated], [as_float(row, "compliance_Nm") for row in dominated], facecolors="none", edgecolors="#0067A5", s=28, label="Feasible, dominated")
+        ordered = sorted(front, key=lambda row: as_float(row, "mass_kg"))
+        ax.plot([as_float(row, "mass_kg") for row in ordered], [as_float(row, "compliance_Nm") for row in ordered], color="#1A1A1A", linewidth=1.0)
+        for row in ordered:
+            ax.scatter(as_float(row, "mass_kg"), as_float(row, "compliance_Nm"), color=colors.get(row["topology"], "#1A1A1A"), s=36, zorder=4)
+        ax.set_title(f"{name} observed set", fontweight="bold")
+        ax.set_xlabel("Two-wing mass [kg]")
+        ax.set_ylabel("Two-wing trim compliance [N m]")
+        ax.grid(True, color="#D9DDE1", linewidth=0.6)
+    handles, labels = axes.flat[0].get_legend_handles_labels()
+    fig.legend(handles, labels, loc="outside lower center", ncol=2, frameon=False)
+    output_directory.mkdir(parents=True, exist_ok=True)
+    for suffix in ("png", "pdf"):
+        fig.savefig(output_directory / f"lattice_topology_observed_pareto.{suffix}", dpi=240, bbox_inches="tight")
+    plt.close(fig)
+
+
+def make_geometry_plot(output_directory: Path) -> None:
+    """Render the three public undeformed CBEAM centreline networks."""
+    try:
+        import matplotlib.pyplot as plt
+    except ImportError as exc:  # pragma: no cover - optional dependency
+        raise SystemExit("Matplotlib is required for --plot") from exc
+
+    rows = read_csv(GEOMETRY_CSV)
+    panels = (("FCC70", "FCC case 70"), ("BCC62", "BCC case 62"), ("SC53", "SC case 53"))
+    fig, axes = plt.subplots(1, 3, figsize=(11.0, 3.8), constrained_layout=True)
+    for ax, (key, title) in zip(axes, panels):
+        case_rows = [row for row in rows if row["case_id"] == key]
+        segments = np.asarray([
+            [[float(row["x1_m"]), float(row["y1_m"]), float(row["z1_m"])],
+             [float(row["x2_m"]), float(row["y2_m"]), float(row["z2_m"])]]
+            for row in case_rows if row["record_type"] == "segment"
+        ])
+        envelope = np.asarray([
+            [float(row["x1_m"]), float(row["y1_m"])]
+            for row in case_rows if row["record_type"] == "envelope"
+        ])
+        ax.add_collection(LineCollection(segments[:, :, :2], colors="#5A6670", linewidths=0.08, alpha=0.32))
+        ax.plot(envelope[:, 0], envelope[:, 1], color="#2F2F2F", linewidth=0.9)
+        ax.set_title(title)
+        ax.set_aspect("equal", adjustable="box")
+        ax.autoscale_view()
+        ax.axis("off")
+    output_directory.mkdir(parents=True, exist_ok=True)
+    for suffix in ("png", "pdf"):
+        fig.savefig(output_directory / f"representative_topology_halfwing_geometries.{suffix}", dpi=240, bbox_inches="tight")
+    plt.close(fig)
+
+
 def make_stress_plots(output_directory: Path) -> None:
     try:
         import matplotlib.pyplot as plt
@@ -277,6 +352,7 @@ def make_stress_plots(output_directory: Path) -> None:
     ax.grid(True, which="both", color="#E1E5EA", linewidth=0.6)
     output_directory.mkdir(parents=True, exist_ok=True)
     fig.savefig(output_directory / "bcc_root_stress_tails.png", dpi=200)
+    fig.savefig(output_directory / "bcc_suspicious_points_stress_tail.pdf")
     plt.close(fig)
 
     fig, axes = plt.subplots(2, 3, figsize=(9.2, 6.1), sharex=True, sharey=True)
@@ -315,6 +391,7 @@ def make_stress_plots(output_directory: Path) -> None:
         colorbar = fig.colorbar(scatter, ax=axes.ravel().tolist(), fraction=0.03, pad=0.03)
         colorbar.set_label("Shell von Mises stress (MPa)")
     fig.savefig(output_directory / "bcc_root_hotspots.png", dpi=200)
+    fig.savefig(output_directory / "bcc_suspicious_points_root_hotspots.pdf")
     plt.close(fig)
 
 
@@ -334,6 +411,8 @@ def main() -> None:
         output.write_text(rendered + "\n", encoding="utf-8")
     if args.plot:
         make_mass_plot(read_csv(OPTIMIZATION_CSV), ROOT / "outputs" / "mass_compliance_cases001_051.png")
+        make_publication_pareto_plot(read_csv(OPTIMIZATION_CSV), ROOT / "outputs")
+        make_geometry_plot(ROOT / "outputs")
         make_stress_plots(ROOT / "outputs")
 
 

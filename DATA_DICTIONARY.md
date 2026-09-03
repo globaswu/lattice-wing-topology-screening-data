@@ -91,6 +91,12 @@ These files describe localization in the discrete numerical model. They do not e
 
 ## Geometry files
 
+`representative_topology_geometry_segments.csv` is the self-contained,
+plain-text authority used by the public plotting script.  Each `segment` row
+stores the two three-dimensional beam endpoints; each `envelope` row stores
+one ordered projected planform point in `x1_m` and `y1_m`.  `case_id`
+distinguishes FCC70, BCC62, and SC53.
+
 `representative_topology_geometry_segments.npz` contains six NumPy arrays:
 
 - `fcc_070_segments`, `bcc_062_segments`, `sc_053_segments`: `float32` arrays with shape `(member_count, 2, 3)`. The second axis gives the two endpoints and the final axis gives Cartesian coordinates in metres.

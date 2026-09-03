@@ -15,7 +15,8 @@ This repository contains the processed, solver-independent data and Python check
 - `data/stress/bcc_root_stress_tails.csv`: the 1,000 highest shell stresses for each reviewed BCC case.
 - `data/stress/bcc_root_hotspots.csv`: coordinates and stresses of the 50 highest-stress shell elements for each reviewed BCC case.
 - `data/stress/bcc_root_review_cases.csv`: compact case inputs, peak locations, screen, and discrete root-clamp cutoff used by the stress plots.
-- `data/geometry/representative_topology_geometry_segments.npz`: post-connector CBEAM centerline segments for three representative designs.
+- `data/geometry/representative_topology_geometry_segments.csv`: self-contained post-connector CBEAM centreline and envelope coordinates used by the public plot script.
+- `data/geometry/representative_topology_geometry_segments.npz`: compact copy of the same geometry arrays for efficient reuse.
 - `data/geometry/representative_designs.csv` and `representative_topology_geometry_metadata.json`: design and array metadata for the geometry archive.
 - `data/study_constants.json`: common numerical study constants used by the processed checks.
 - `scripts/reproduce_results.py`: reproduces the manuscript's principal tabular comparisons without nTopology or MSC Nastran.
@@ -23,6 +24,7 @@ This repository contains the processed, solver-independent data and Python check
 - `tests/test_release.py`: automated release tests.
 
 Field definitions and units are given in [DATA_DICTIONARY.md](DATA_DICTIONARY.md).
+The manuscript-to-data crosswalk is provided in [FIGURE_DATA_MAP.md](FIGURE_DATA_MAP.md).
 
 ## Quick start
 
